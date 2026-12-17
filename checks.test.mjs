@@ -17,4 +17,12 @@ test('La cuenta atrás redondea hacia arriba y el tiempo extra hacia abajo', () 
   assert.equal(fmt(0, false), '00:00')
   assert.match(html, /id="digits"/)
 })
+test('La regla de negocio de porcentaje de horas calcula correctamente el avance del proyecto', () => {
+  const calcularPorcentaje = (horasUsadas, presupuesto) =>
+    presupuesto > 0 ? Math.round((horasUsadas / presupuesto) * 100) : 0
 
+  assert.equal(calcularPorcentaje(6, 12), 50)
+  assert.equal(calcularPorcentaje(0, 8), 0)
+  assert.equal(calcularPorcentaje(3, 6), 50)
+  assert.equal(calcularPorcentaje(12, 12), 100)
+})

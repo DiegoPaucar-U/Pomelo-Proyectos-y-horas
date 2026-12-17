@@ -14,4 +14,4 @@ const server=createServer(async(req,res)=>{
     res.end(bytes)
   } catch { res.writeHead(404);res.end('Recurso no encontrado') }
 })
-server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1',()=>console.log('Servidor listo en el puerto', server.address().port))
+server.listen(Number(process.env.PORT||3000),process.env.HOST||'0.0.0.0',()=>console.log('Servidor listo en el puerto', server.address().port))

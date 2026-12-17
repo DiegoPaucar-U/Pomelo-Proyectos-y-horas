@@ -45,3 +45,22 @@ test('La API valida la petición y envía a Supabase la revisión y el espacio d
   assert.equal((await send(1,empty)).status,200)
   assert.deepEqual(await read(),{revision:2,data:empty})
 })
+test('La API rechaza con 422 una sesión que intenta guardarse con presupuesto negativo', async t => {
+  process.env.SUPABASE_PUBLISHABLE_KEY = 'test-key'
+  process.env.SUPABASE_URL = await start(t, (req, res) => {
+    res.end(JSON.stringify({revision: 0, data: null}))
+  })
+  const url = await start(t, handler) + '/api/workspace'
+  const first = await fetch(url)
+  const cookie = first.headers.get('set-cookie').split(';')[0]
+
+  const invalido = structuredClone(example)
+  if (invalido.projects?.length) invalido.projects[0].budget = -5
+
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {cookie, 'content-type': 'application/json'},
+    body: JSON.stringify({revision: 0, data: invalido})
+  })
+  assert.equal(res.status, 422)
+})
